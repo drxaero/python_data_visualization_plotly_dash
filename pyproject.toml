@@ -1,44 +1,41 @@
-[tool.poetry]
+[project]
 name = "python-data-visualization-plotly-dash"
 version = "0.1.0"
 description = ""
-authors = ["Janus Cheng <drxaero@outlook.com>"]
 readme = "README.md"
-package-mode = false
+authors = [{ name = "Janus Cheng", email = "drxaero@outlook.com" }]
+requires-python = ">=3.13"
+dependencies = [
+    "dash>=4.0.0,<5",
+    "pandas>=3.0.0,<4",
+    "dash-bootstrap-templates>=2.1.0,<3",
+    "dash-bootstrap-components>=2.0.0,<3",
+    "opentelemetry-distro[otlp]>=0.60b1,<0.61",
+    # Manually pasted the output of `uv run opentelemetry-bootstrap --action=requirements`
+    "opentelemetry-instrumentation-asyncio>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-dbapi>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-logging>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-sqlite3>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-threading>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-urllib>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-wsgi>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-click>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-flask>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-grpc>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-jinja2>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-requests>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-tortoiseorm>=0.60b1,<0.61",
+    "opentelemetry-instrumentation-urllib3>=0.60b1,<0.61",
+]
 
-[tool.poetry.dependencies]
-python = "^3.13"
-dash = "^4.0.0"
-pandas = "^3.0.0"
-dash-bootstrap-templates = "^2.1.0"
-dash-bootstrap-components = "^2.0.0"
-opentelemetry-distro = {extras = ["otlp"], version = "^0.60b1"}
+[dependency-groups]
+dev = [
+    "pre-commit>=4.0.1,<5",
+    "ruff>=0.15.0,<0.16",
+]
 
-
-# Manually pasted the output of `poetry run opentelemetry-bootstrap --action=requirements`
-opentelemetry-instrumentation-asyncio = "^0.60b1"
-opentelemetry-instrumentation-dbapi = "^0.60b1"
-opentelemetry-instrumentation-logging = "^0.60b1"
-opentelemetry-instrumentation-sqlite3 = "^0.60b1"
-opentelemetry-instrumentation-threading = "^0.60b1"
-opentelemetry-instrumentation-urllib = "^0.60b1"
-opentelemetry-instrumentation-wsgi = "^0.60b1"
-opentelemetry-instrumentation-click = "^0.60b1"
-opentelemetry-instrumentation-flask = "^0.60b1"
-opentelemetry-instrumentation-grpc = "^0.60b1"
-opentelemetry-instrumentation-jinja2 = "^0.60b1"
-opentelemetry-instrumentation-requests = "^0.60b1"
-opentelemetry-instrumentation-tortoiseorm = "^0.60b1"
-opentelemetry-instrumentation-urllib3 = "^0.60b1"
-
-[tool.poetry.group.dev.dependencies]
-pre-commit = "^4.0.1"
-ruff = "^0.15.0"
-
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+[tool.uv]
+package = false  # Application, not a library: don't build/install the project itself
 
 [tool.ruff]  # https://docs.astral.sh/ruff/settings/#top-level
 line-length = 120
@@ -59,8 +56,3 @@ ignore = [
 
 [tool.ruff.format]  # https://docs.astral.sh/ruff/settings/#format
 quote-style = "double"  # Quote style: double quotes is default, explicitly stated here for clarity
-
-[tool.poetry-auto-export]
-output = "requirements.txt"
-without_hashes = true
-without = ["dev"]

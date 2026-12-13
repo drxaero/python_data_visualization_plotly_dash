@@ -3,7 +3,7 @@
     "ms-python.python",
     "charliermarsh.ruff",
     "ms-azuretools.vscode-docker",
-    "zeshuaro.vscode-python-poetry",
+    "hverlin.mise-vscode",
     "ryanluker.vscode-coverage-gutters",
     "davidsanders.search-under-cursor",
     "streetsidesoftware.code-spell-checker",
