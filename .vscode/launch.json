@@ -1,17 +1,17 @@
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "Python: dev",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "app1",
-            "cwd": "${workspaceFolder}/app/",
-            "args": [],
-            "env": {
-                "ENV_STATE": "dev",
-                "TIMEZONE": "Asia/Taipei",
-            }
-        }
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: dev",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app1",
+      "cwd": "${workspaceFolder}/app/",
+      "args": [],
+      "env": {
+        "ENV_STATE": "dev",
+        "TIMEZONE": "Asia/Taipei"
+      }
+    }
+  ]
 }
