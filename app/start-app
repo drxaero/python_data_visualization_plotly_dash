@@ -2,4 +2,12 @@
 
 export OTEL_SERVICE_NAME=janus-dashboard-app
 export OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
-opentelemetry-instrument flask --app app1:server run -h 0.0.0.0 -p 8091
+
+# Production WSGI server (the Flask dev server is not meant for production).
+# One worker with several threads keeps a single in-memory copy of the dataset and avoids the
+# OpenTelemetry exporter issues that come with forking multiple workers.
+exec opentelemetry-instrument gunicorn \
+    --bind 0.0.0.0:8091 \
+    --workers 1 \
+    --threads 4 \
+    app1:server

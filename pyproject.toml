@@ -26,6 +26,7 @@ dependencies = [
     "opentelemetry-instrumentation-requests>=0.60b1,<0.61",
     "opentelemetry-instrumentation-tortoiseorm>=0.60b1,<0.61",
     "opentelemetry-instrumentation-urllib3>=0.60b1,<0.61",
+    "gunicorn>=27.0.1,<28",
 ]
 
 [dependency-groups]
@@ -40,7 +41,7 @@ package = false  # Application, not a library: don't build/install the project i
 [tool.ruff]  # https://docs.astral.sh/ruff/settings/#top-level
 line-length = 120
 exclude = ["**/migrations/", "**/manage.py"]
-target-version = "py312"
+target-version = "py314"
 
 [tool.ruff.lint]  # https://docs.astral.sh/ruff/settings/#lint
 select = [

@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 
 import dash_bootstrap_components as dbc
 import flask
@@ -19,8 +20,15 @@ dbc_class = "dbc"
 dbc_light_theme = "lumen"
 dbc_dark_theme = "darkly"
 
+DEFAULT_CONTINENT = "Europe"
 
-resorts = pd.read_csv("data/resorts.csv", encoding="ISO-8859-1").assign(
+DATA_DIR = Path(__file__).parent / "data"
+_raw_resorts = pd.read_csv(DATA_DIR / "resorts.csv", encoding="ISO-8859-1")
+
+# Numeric columns users can plot (excludes ID/coordinates and the derived rank columns added below)
+metric_columns = _raw_resorts.select_dtypes("number").drop(columns=["ID", "Latitude", "Longitude"]).columns.tolist()
+
+resorts = _raw_resorts.assign(
     country_elevation_rank=lambda x: x.groupby("Country", as_index=False)["Highest point"].rank(ascending=False),
     country_price_rank=lambda x: x.groupby("Country", as_index=False)["Price"].rank(ascending=False),
     country_slope_rank=lambda x: x.groupby("Country", as_index=False)["Total slopes"].rank(ascending=False),
@@ -178,7 +186,7 @@ app1.layout = dbc.Container(
                                             dcc.Dropdown(
                                                 id=dcc_continent_dropdown_id,
                                                 options=resorts["Continent"].unique(),
-                                                value="Europe",
+                                                value=DEFAULT_CONTINENT,
                                                 className=dbc_class,
                                             ),
                                             html.Hr(),
@@ -186,7 +194,9 @@ app1.layout = dbc.Container(
                                             dcc.Dropdown(
                                                 id=dcc_country_dropdown_id,
                                                 options=sorted(
-                                                    resorts.query("Continent == 'Europe'")["Country"].unique().tolist()
+                                                    resorts.loc[resorts["Continent"] == DEFAULT_CONTINENT, "Country"]
+                                                    .unique()
+                                                    .tolist()
                                                 ),
                                                 value="Norway",
                                                 className=dbc_class,
@@ -195,7 +205,7 @@ app1.layout = dbc.Container(
                                             html.Div("Select A Metric to Plot:"),
                                             dcc.Dropdown(
                                                 id=dcc_col_picker_dropdown_id,
-                                                options=resorts.select_dtypes("number").columns[3:],
+                                                options=metric_columns,
                                                 value="Price",
                                                 className=dbc_class,
                                             ),
@@ -205,10 +215,7 @@ app1.layout = dbc.Container(
                                     ),
                                     dbc.Col(
                                         [
-                                            dcc.Graph(
-                                                id=dcc_metric_bar_graph_id,
-                                                hoverData={"points": [{"customdata": ["Hemsedal"]}]},
-                                            ),
+                                            dcc.Graph(id=dcc_metric_bar_graph_id),
                                         ],
                                         md=6,
                                         class_name="mb-5",
@@ -254,8 +261,8 @@ app1.layout = dbc.Container(
 )
 
 
-def get_template(switch_on: bool) -> str:
-    return dbc_light_theme if switch_on else dbc_dark_theme
+def get_template(is_light: bool) -> str:
+    return dbc_light_theme if is_light else dbc_dark_theme
 
 
 @callback(
@@ -268,20 +275,22 @@ def get_template(switch_on: bool) -> str:
     Input(dcc_night_ski_checklist_id, "value"),
     Input(dcc_snow_park_checklist_id, "value"),
 )
-def snow_map(switch_on: bool, price: int, summer_ski: str, night_ski: str, snow_park: str) -> tuple[str, str, Figure]:
+def snow_map(
+    is_light: bool, price: int, summer_ski: list[str], night_ski: list[str], snow_park: list[str]
+) -> tuple[str, str, Figure]:
     logger.debug(
         "Snow Map Callback Triggered with Inputs: %s, %s, %s, %s, %s",
-        switch_on,
+        is_light,
         price,
         summer_ski,
         night_ski,
         snow_park,
     )
 
-    if not price:
+    if price is None:
         raise PreventUpdate
 
-    title = f"Resorts with a ticket price less than ${price}."
+    title = f"Resorts with a ticket price up to ${price}."
 
     df = resorts.loc[(resorts["Price"] <= price)]
 
@@ -305,11 +314,11 @@ def snow_map(switch_on: bool, price: int, summer_ski: str, night_ski: str, snow_
         height=600,
         map_style="open-street-map",
         color_continuous_scale="blues",
-        template=get_template(switch_on),
+        template=get_template(is_light),
         opacity=0.8,
     ).update_layout(margin_t=40, margin_r=40, margin_b=40, margin_l=40)
 
-    color = "light" if switch_on else "dark"
+    color = "light" if is_light else "dark"
 
     return color, title, fig
 
@@ -330,12 +339,13 @@ def country_select(continent: str) -> tuple[list[str], str]:
 @callback(
     Output(html_country_title_id, "children"),
     Output(dcc_metric_bar_graph_id, "figure"),
+    Output(dcc_metric_bar_graph_id, "hoverData"),
     Input(color_mode_switch_id, "value"),
     Input(dcc_country_dropdown_id, "value"),
     Input(dcc_col_picker_dropdown_id, "value"),
 )
-def plot_bar(switch_on: bool, country: str, metric: str) -> tuple[str, Figure]:
-    logger.debug("Plot Bar Callback Triggered with Inputs: %s, %s, %s", switch_on, country, metric)
+def plot_bar(is_light: bool, country: str, metric: str) -> tuple[str, Figure]:
+    logger.debug("Plot Bar Callback Triggered with Inputs: %s, %s, %s", is_light, country, metric)
 
     if not country or not metric:
         raise PreventUpdate
@@ -344,12 +354,15 @@ def plot_bar(switch_on: bool, country: str, metric: str) -> tuple[str, Figure]:
 
     df = resorts.query("Country == @country").sort_values(metric, ascending=False)
     fig = (
-        px.bar(df, x="Resort", y=metric, custom_data=["Resort"], template=get_template(switch_on))
+        px.bar(df, x="Resort", y=metric, custom_data=["Resort"], template=get_template(is_light))
         .update_xaxes(showticklabels=False)
         .update_layout(margin_t=60, margin_r=60, margin_b=60, margin_l=60)
     )
 
-    return title, fig
+    # Point the report card at the top resort of the chart that was just drawn
+    top_resort_hover_data = {"points": [{"customdata": [df["Resort"].iloc[0]]}]}
+
+    return title, fig, top_resort_hover_data
 
 
 @callback(
@@ -361,19 +374,21 @@ def plot_bar(switch_on: bool, country: str, metric: str) -> tuple[str, Figure]:
     Input(dcc_metric_bar_graph_id, "hoverData"),
 )
 def update_line(hoverData) -> tuple[str, str, str, str, str]:
+    if not hoverData:
+        raise PreventUpdate
+
     logger.debug("Update Line Callback Triggered with Hover Data: %s", hoverData)
 
     resort = hoverData["points"][0]["customdata"][0]
-    df = resorts.query(f"Resort == '{resort}'")
+    row = resorts.loc[resorts["Resort"] == resort].iloc[0]
 
-    resort_name = df["Resort"].iloc[0]
-
-    elev_rank = f"Elevation Rank: {int(df['country_elevation_rank'].iloc[0])}"
-    price_rank = f"Price Rank: {int(df['country_price_rank'].iloc[0])}"
-    slope_rank = f"Slope Rank: {int(df['country_slope_rank'].iloc[0])}"
-    cannon_rank = f"Cannon Rank: {int(df['country_cannon_rank'].iloc[0])}"
-
-    return resort_name, elev_rank, price_rank, slope_rank, cannon_rank
+    return (
+        row["Resort"],
+        f"Elevation Rank: {int(row['country_elevation_rank'])}",
+        f"Price Rank: {int(row['country_price_rank'])}",
+        f"Slope Rank: {int(row['country_slope_rank'])}",
+        f"Cannon Rank: {int(row['country_cannon_rank'])}",
+    )
 
 
 @callback(
@@ -409,4 +424,4 @@ def ping():
 
 
 if __name__ == "__main__":
-    app1.run(host="0.0.0.0", port=8091, debug=True)
+    app1.run(host="127.0.0.1", port=8091, debug=True)  # Docker serves via gunicorn (see start-app)

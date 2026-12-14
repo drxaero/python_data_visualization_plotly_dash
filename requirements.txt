@@ -31,6 +31,8 @@ googleapis-common-protos==1.76.0
     #   opentelemetry-exporter-otlp-proto-http
 grpcio==1.86.0
     # via opentelemetry-exporter-otlp-proto-grpc
+gunicorn==27.0.1
+    # via python-data-visualization-plotly-dash
 idna==3.22
     # via requests
 importlib-metadata==8.7.1
