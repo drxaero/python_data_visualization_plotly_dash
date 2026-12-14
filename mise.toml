@@ -1,3 +1,28 @@
 [tools]
-python = "3.13"
+python = "3.14"
 uv = "latest"
+
+[vars]
+image = "py_dash:1.0"
+container = "py_dash_app"
+port = "8091"
+
+
+[tasks.docker-build]
+description = "Build the Docker image using the Python version from this file"
+run = '''
+docker build --build-arg PYTHON_VERSION=$(mise current python | cut -d. -f1,2) -t {{vars.image}} .
+'''
+
+[tasks.docker-run]
+description = "Build the image, then run the container in the foreground"
+depends = ["docker-build"]
+run = "docker run -it --rm -p {{vars.port}}:{{vars.port}} --name {{vars.container}} {{vars.image}}"
+
+[tasks.docker-stop]
+description = "Stop the running container"
+run = "docker stop {{vars.container}}"
+
+[tasks.docker-health]
+description = "Check the health of the deployed app"
+run = "curl -fsS http://localhost:{{vars.port}}/ping"

@@ -9,14 +9,15 @@ This repository demonstrates the docker deployment of a [Dash](https://dash.plot
 
 To build the docker image, run:
 ```bash
-docker build -t py_dash:1.0 .
+mise docker-build
 ```
 
 To run the docker container:
 ```bash
-docker run -it -p 8091:8091 --name py_dash_app py_dash:1.0
+mise docker-run
 ```
 
 # To check the health of the deployed app
-
-Hit up the '/ping' endpoint with a GET request on the server that's up and running.
+```bash
+mise docker-health
+```
