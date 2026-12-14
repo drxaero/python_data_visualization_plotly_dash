@@ -8,7 +8,7 @@ requires-python = ">=3.13"
 dependencies = [
     "dash>=4.0.0,<5",
     "pandas>=3.0.0,<4",
-    "dash-bootstrap-templates>=2.1.0,<3",
+    "dash-bootstrap-templates>=3.0.0,<4",
     "dash-bootstrap-components>=2.0.0,<3",
     "opentelemetry-distro[otlp]>=0.60b1,<0.61",
     # Manually pasted the output of `uv run opentelemetry-bootstrap --action=requirements`
