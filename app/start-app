@@ -7,7 +7,7 @@ export OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
 # One worker with several threads keeps a single in-memory copy of the dataset and avoids the
 # OpenTelemetry exporter issues that come with forking multiple workers.
 exec opentelemetry-instrument gunicorn \
-    --bind 0.0.0.0:8091 \
+    --bind "0.0.0.0:${PORT:-8091}" \
     --workers 1 \
     --threads 4 \
     app1:server

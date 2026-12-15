@@ -11,7 +11,7 @@ port = "8091"
 [tasks.docker-build]
 description = "Build the Docker image using the Python version from this file"
 run = '''
-docker build --build-arg PYTHON_VERSION=$(mise current python | cut -d. -f1,2) -t {{vars.image}} .
+docker build --build-arg PYTHON_VERSION=$(mise current python | cut -d. -f1,2) --build-arg PORT={{vars.port}} -t {{vars.image}} .
 '''
 
 [tasks.docker-run]
